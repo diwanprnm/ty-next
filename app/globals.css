@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+@theme {
+  --color-page: #eef2f8;
+  --color-card: #ffffff;
+  --color-line: #e3e9f2;
+  --color-line-soft: #f1f5fa;
+  --color-ink: #111c27;
+  --color-muted: #56697e;
+  --color-muted-weak: #64778d;
+  --color-brand: #0b7569;
+  --color-brand-deep: #07564f;
+  --color-brand-soft: #e2f4f1;
+  --color-tile-mint: #e2f4f1;
+  --color-tile-peach: #fdeee1;
+  --color-tile-lilac: #eae9fb;
+  --color-tile-sky: #e4eefc;
+  --color-stale: #8f4a0d;
+
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --radius-card: 14px;
+  --radius-field: 10px;
+  --shadow-soft: 0 12px 32px -22px rgba(17, 28, 39, 0.45);
+}
+
+html {
+  background: var(--color-page);
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Component classes live in a layer so Tailwind utilities can override them. */
+@layer components {
+  .card {
+    background: var(--color-card);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .field {
+    border: 1px solid var(--color-line);
+    background: var(--color-card);
+    border-radius: var(--radius-field);
+    padding: 9px 12px;
+    font-size: 13px;
+    color: var(--color-ink);
+  }
+
+  .field::placeholder {
+    color: var(--color-muted);
+  }
+
+  .field:focus {
+    outline: none;
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 3px var(--color-brand-soft);
+  }
+
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    padding: 1px 9px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 16px;
+    white-space: nowrap;
+  }
+
+  .pill[data-s="Saved"] {
+    background: #eef2f7;
+    color: #4f6377;
+    border-color: #e1e9f2;
+  }
+
+  .pill[data-s="Applied"] {
+    background: #e7eefc;
+    color: #2f5ea8;
+    border-color: #dbe6fa;
+  }
+
+  .pill[data-s="Interview"] {
+    background: #fdf1de;
+    color: #94620f;
+    border-color: #f8e6c8;
+  }
+
+  .pill[data-s="Offer"] {
+    background: #e2f5eb;
+    color: #14724a;
+    border-color: #d3efdf;
+  }
+
+  .pill[data-s="Rejected"] {
+    background: #fbe9e9;
+    color: #9c3535;
+    border-color: #f6dada;
+  }
+}
+
+/* R-39: every enabled control shows it is usable */
+a[href],
+button:not(:disabled),
+select:not(:disabled),
+label[for] {
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+select:disabled {
+  cursor: not-allowed;
+}
+
+/* R-32: visible focus, always replaced never removed */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
