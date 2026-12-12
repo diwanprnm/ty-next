@@ -200,6 +200,15 @@ export async function updateDetails(id: string, patch: Partial<Omit<ApplicationI
   fail(error);
 }
 
+/** Replace the screenshot of one saved post. RLS limits this to your own rows. */
+export async function setSourceImage(sourceId: string, image: string | null) {
+  const { error } = await requireSupabase()
+    .from("sources")
+    .update({ image })
+    .eq("id", sourceId);
+  fail(error);
+}
+
 export async function addEvent(
   applicationId: string,
   input: { date: string; name: string; note?: string },

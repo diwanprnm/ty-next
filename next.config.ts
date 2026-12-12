@@ -1,10 +1,6 @@
 import type { NextConfig } from "next";
-import path from "node:path";
 
 const nextConfig: NextConfig = {
-  turbopack: {
-    root: path.join(import.meta.dirname, "../"),
-  },
   devIndicators: false,
   // The version banner is free reconnaissance for nobody's benefit.
   poweredByHeader: false,

@@ -2,12 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Application, Platform, PLATFORMS, Source } from "../lib/store";
+import { Application, Platform, PLATFORMS, PRIORITIES, Priority, Source } from "../lib/store";
 import { listApplications } from "../lib/repo";
 import { useLegacyImport } from "../lib/useLegacyImport";
 import Icon from "../components/Icon";
 import CompanyTile from "../components/CompanyTile";
 import StatusPill from "../components/StatusPill";
+import PriorityPill from "../applications/[id]/PriorityPill";
+import ScreenshotButton from "../components/ScreenshotButton";
 
 type Row = { app: Application; source: Source };
 
@@ -16,9 +18,10 @@ export default function SavedPostsPage() {
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [platform, setPlatform] = useState<Platform | "All">("All");
+  const [priority, setPriority] = useState<Priority | "All">("All");
   const migrated = useLegacyImport();
 
-  useEffect(() => {
+  function load() {
     listApplications()
       .then((apps) =>
         setRows(
@@ -30,12 +33,16 @@ export default function SavedPostsPage() {
       .catch((err) =>
         setError(err instanceof Error ? err.message : "The saved posts could not be read."),
       );
+  }
+  useEffect(() => {
+    load();
   }, [migrated]);
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return (rows ?? []).filter((row) => {
       if (platform !== "All" && row.source.platform !== platform) return false;
+      if (priority !== "All" && row.app.priority !== priority) return false;
       if (!needle) return true;
       return (
         row.app.company.toLowerCase().includes(needle) ||
@@ -43,7 +50,7 @@ export default function SavedPostsPage() {
         row.source.url.toLowerCase().includes(needle)
       );
     });
-  }, [rows, query, platform]);
+  }, [rows, query, platform, priority]);
 
   const withPhoto = (rows ?? []).filter((r) => r.source.image).length;
 
@@ -98,6 +105,22 @@ export default function SavedPostsPage() {
               </option>
             ))}
           </select>
+          <label className="sr-only" htmlFor="priority-filter">
+            Filter by priority
+          </label>
+          <select
+            id="priority-filter"
+            value={priority}
+            onChange={(e) => setPriority(e.target.value as Priority | "All")}
+            className="field"
+          >
+            <option value="All">All priorities</option>
+            {PRIORITIES.map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+          </select>
         </div>
       )}
 
@@ -135,12 +158,17 @@ export default function SavedPostsPage() {
         <div className="card px-6 py-10 text-center">
           <p className="text-[15px] font-semibold">Nothing matches that</p>
           <p className="mt-1 text-[13px] text-muted">
-            {query ? `No saved post contains "${query}".` : "No post came from this platform."}
+            {query
+              ? `No saved post contains "${query}".`
+              : priority !== "All"
+                ? `No post has ${priority} priority.`
+                : "No post came from this platform."}
           </p>
           <button
             onClick={() => {
               setQuery("");
               setPlatform("All");
+              setPriority("All");
             }}
             className="mt-3 text-[13px] font-semibold text-brand underline underline-offset-2"
           >
@@ -152,7 +180,14 @@ export default function SavedPostsPage() {
       {visible.length > 0 && (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {visible.map(({ app, source }) => (
-            <li key={source.id} className="card flex flex-col overflow-hidden">
+            <li key={source.id} className="card relative flex flex-col overflow-hidden">
+              <span className="absolute top-2.5 right-2.5 z-10">
+                <ScreenshotButton
+                  sourceId={source.id}
+                  hasImage={Boolean(source.image)}
+                  onSaved={load}
+                />
+              </span>
               <a
                 href={source.url}
                 target="_blank"
@@ -192,6 +227,7 @@ export default function SavedPostsPage() {
                     {app.company || "Untitled"}
                   </Link>
                   <StatusPill status={app.status} />
+                  {app.priority !== "Medium" && <PriorityPill priority={app.priority} />}
                 </div>
                 <p className="mt-1 truncate text-[12px] text-muted">
                   {app.role || "No role written down"}
