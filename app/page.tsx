@@ -5,6 +5,8 @@ import Link from "next/link";
 import {
   Application,
   daysSinceLastEvent,
+  PRIORITIES,
+  Priority,
   Status,
   STALE_AFTER_DAYS,
   STATUSES,
@@ -14,6 +16,7 @@ import { useLegacyImport } from "./lib/useLegacyImport";
 import Icon from "./components/Icon";
 import CompanyTile from "./components/CompanyTile";
 import StatusPill from "./components/StatusPill";
+import PriorityPill from "./applications/[id]/PriorityPill";
 import { STATUS_ICON } from "./components/statusIcon";
 
 type State =
@@ -38,6 +41,7 @@ const NO_APPS: Application[] = [];
 export default function ApplicationsPage() {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [filter, setFilter] = useState<Filter>("All");
+  const [priority, setPriority] = useState<Priority | "All">("All");
   const [sort, setSort] = useState<Sort>("recent");
   const [query, setQuery] = useState("");
 
@@ -74,6 +78,7 @@ export default function ApplicationsPage() {
     const needle = query.trim().toLowerCase();
     const list = apps.filter((a) => {
       if (filter !== "All" && a.status !== filter) return false;
+      if (priority !== "All" && a.priority !== priority) return false;
       if (!needle) return true;
       return (
         a.company.toLowerCase().includes(needle) || a.role.toLowerCase().includes(needle)
@@ -84,7 +89,7 @@ export default function ApplicationsPage() {
       const gap = daysSinceLastEvent(a) - daysSinceLastEvent(b);
       return sort === "oldest" ? -gap : gap;
     });
-  }, [apps, filter, sort, query]);
+  }, [apps, filter, priority, sort, query]);
 
   return (
     <div className="w-full px-4 py-6 sm:px-6 sm:py-8">
@@ -140,6 +145,22 @@ export default function ApplicationsPage() {
           {STATUSES.map((s) => (
             <option key={s} value={s}>
               {s}
+            </option>
+          ))}
+        </select>
+        <label className="sr-only" htmlFor="priority-filter">
+          Filter by priority
+        </label>
+        <select
+          id="priority-filter"
+          value={priority}
+          onChange={(e) => setPriority(e.target.value as Priority | "All")}
+          className="field"
+        >
+          <option value="All">All priorities</option>
+          {PRIORITIES.map((p) => (
+            <option key={p} value={p}>
+              {p}
             </option>
           ))}
         </select>
@@ -230,12 +251,17 @@ export default function ApplicationsPage() {
         <div className="card px-6 py-10 text-center">
           <p className="text-[15px] font-semibold">Nothing matches that</p>
           <p className="mt-1 text-[13px] text-muted">
-            {query ? `No company or role contains "${query}".` : "No application has this status."}
+            {query
+              ? `No company or role contains "${query}".`
+              : priority !== "All"
+                ? `No application has ${priority} priority${filter === "All" ? "" : ` and ${filter} status`}.`
+                : "No application has this status."}
           </p>
           <button
             onClick={() => {
               setQuery("");
               setFilter("All");
+              setPriority("All");
             }}
             className="mt-3 text-[13px] font-semibold text-brand underline underline-offset-2"
           >
@@ -262,6 +288,9 @@ export default function ApplicationsPage() {
                         {app.company || "Untitled"}
                       </p>
                       <StatusPill status={app.status} />
+                      {app.priority !== "Medium" && (
+                        <PriorityPill priority={app.priority} />
+                      )}
                     </div>
                     <div className="mt-0.5 flex items-center gap-2">
                       <p className="min-w-0 truncate text-[12.5px] text-muted">
